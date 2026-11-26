@@ -1,0 +1,51 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: campus-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: campus_formation
+      MYSQL_USER: campus
+      MYSQL_PASSWORD: campuspassword
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/initdb/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - campus-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campus-app
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: mysql://campus:campuspassword@db:3306/campus_formation
+      JWT_SECRET: campus-secret-key-super-secure-production-2026
+    ports:
+      - "3000:3000"
+    networks:
+      - campus-network
+
+volumes:
+  mysql_data:
+    name: campus_mysql_data
+
+networks:
+  campus-network:
+    name: campus-network

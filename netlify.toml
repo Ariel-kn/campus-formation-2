@@ -1,0 +1,17 @@
+[build]
+  command = "npm run build:client"
+  publish = "dist/public"
+
+# Redirection de l'API tRPC / REST vers votre backend (Render, Railway, VPS, etc.)
+# Remplacez https://votre-backend.onrender.com par l'URL de votre serveur hébergé
+[[redirects]]
+  from = "/api/*"
+  to = "https://campus-medias-backend.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Redirection SPA (Single Page Application) pour le routeur React (Wouter)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
